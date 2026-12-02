@@ -1038,6 +1038,8 @@ def test_qsa_sparse_attention_warmup_covers_different_cache_pools(fp8: bool) -> 
         (3, 2),
         (4, 2),
         (4, 33),
+        (32, 2),
+        (64, 2),
     ],
 )
 @pytest.mark.parametrize("dtype", [torch.bfloat16, torch.float8_e4m3fn])

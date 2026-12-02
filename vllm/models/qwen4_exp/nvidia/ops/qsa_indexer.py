@@ -289,6 +289,14 @@ def _decode_tiles_per_program(num_requests: int, columns: int) -> int:
     return 8
 
 
+def _decode_num_warps(k_dtype: torch.dtype, decode_query_len: int) -> int:
+    # Tuned on GB300. From 32 rows per request the query block and score tile
+    # spill registers at 1-2 warps.
+    if decode_query_len >= 32:
+        return 4
+    return 1 if k_dtype == torch.float8_e4m3fn else 2
+
+
 def _qsa_decode_warmup_profiles(
     max_dql: int,
     max_num_reqs: int,
@@ -369,8 +377,7 @@ def warmup_qsa_mqa_paged_decode(
             BLOCK_N=_DECODE_BLOCK_N,
             TILES_PER_PROG=tiles_per_program,
             STAGES=2,
-            # tuned on GB300
-            num_warps=1 if k_cache.dtype == torch.float8_e4m3fn else 2,
+            num_warps=_decode_num_warps(k_cache.dtype, decode_query_len),
             grid=(
                 num_requests,
                 triton.cdiv(columns, _DECODE_BLOCK_N * tiles_per_program),
@@ -686,8 +693,7 @@ def qsa_select_paged_decode(
         BLOCK_N=_DECODE_BLOCK_N,
         TILES_PER_PROG=tiles_per_program,
         STAGES=2,
-        # tuned on GB300
-        num_warps=1 if k_cache.dtype == torch.float8_e4m3fn else 2,
+        num_warps=_decode_num_warps(k_cache.dtype, decode_query_len),
     )
     _topk(
         logits,
