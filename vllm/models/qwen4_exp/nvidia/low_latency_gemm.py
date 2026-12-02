@@ -298,6 +298,94 @@ QWEN4_EXP_SM100_GEMM_PLANS: dict[tuple[int, int], dict[int, SkinnyGemmConfig]] =
 }
 
 
+# RTX PRO 6000 Blackwell (SM120) plans for TP=1 local shapes.
+QWEN4_EXP_SM120_GEMM_PLANS: dict[tuple[int, int], dict[int, SkinnyGemmConfig]] = {
+    # GDN fused B/A projection.
+    (96, 2560): {
+        1: SkinnyGemmConfig(1, 128, 2, k_unroll=4, vector_width=4, static_k=2560),
+        2: SkinnyGemmConfig(2, 128, 2, k_unroll=4, vector_width=4, static_k=2560),
+        4: SkinnyGemmConfig(4, 128, 1, k_unroll=4, vector_width=4, static_k=2560),
+        5: SkinnyGemmConfig(5, 128, 1, k_unroll=4, vector_width=4, static_k=2560),
+        6: SkinnyGemmConfig(6, 128, 1, k_unroll=4, vector_width=4, static_k=2560),
+        7: SkinnyGemmConfig(7, 128, 1, k_unroll=4, vector_width=4, static_k=2560),
+        8: SkinnyGemmConfig(8, 128, 1, k_unroll=4, vector_width=4, static_k=2560),
+    },
+    # Final HC down projection.
+    (320, 10240): {
+        1: SkinnyGemmConfig(1, 256, 1, k_unroll=2, static_k=10240),
+        2: SkinnyGemmConfig(2, 256, 2, k_unroll=2, static_k=10240),
+        4: SkinnyGemmConfig(4, 256, 2, k_unroll=2, static_k=10240),
+        5: SkinnyGemmConfig(5, 256, 2, k_unroll=2, static_k=10240),
+        6: SkinnyGemmConfig(6, 256, 2, k_unroll=2, static_k=10240),
+        7: SkinnyGemmConfig(7, 256, 2, k_unroll=2, static_k=10240),
+        8: SkinnyGemmConfig(8, 256, 2, k_unroll=2, static_k=10240),
+    },
+    # HC down projection merged with the block-inject weights (padded to 16 rows).
+    (336, 10240): {
+        1: SkinnyGemmConfig(1, 256, 1, k_unroll=4, static_k=10240),
+        2: SkinnyGemmConfig(2, 256, 2, k_unroll=4, static_k=10240),
+        4: SkinnyGemmConfig(4, 256, 2, k_unroll=2, static_k=10240),
+        5: SkinnyGemmConfig(5, 256, 2, k_unroll=2, static_k=10240),
+        6: SkinnyGemmConfig(6, 256, 2, k_unroll=2, static_k=10240),
+        7: SkinnyGemmConfig(7, 256, 2, k_unroll=2, static_k=10240),
+        8: SkinnyGemmConfig(8, 256, 2, k_unroll=2, static_k=10240),
+    },
+    # Router.
+    (512, 2560): {
+        1: SkinnyGemmConfig(1, 128, 2, k_unroll=4, vector_width=4, static_k=2560),
+        2: SkinnyGemmConfig(2, 128, 4, k_unroll=2, vector_width=4, static_k=2560),
+        4: SkinnyGemmConfig(4, 128, 1, k_unroll=4, vector_width=4, static_k=2560),
+        5: SkinnyGemmConfig(5, 64, 1, k_unroll=4, static_k=2560),
+        6: SkinnyGemmConfig(6, 64, 1, k_unroll=4, static_k=2560),
+        7: SkinnyGemmConfig(7, 64, 1, k_unroll=4, static_k=2560),
+        8: SkinnyGemmConfig(8, 64, 1, k_unroll=4, static_k=2560),
+    },
+    # Shared-expert fused gate/up projection.
+    (1280, 2560): {
+        1: SkinnyGemmConfig(1, 128, 1, k_unroll=4, vector_width=4, static_k=2560),
+        2: SkinnyGemmConfig(2, 64, 2, k_unroll=2, static_k=2560),
+        4: SkinnyGemmConfig(4, 64, 1, k_unroll=2, static_k=2560),
+        5: SkinnyGemmConfig(5, 64, 1, k_unroll=2, static_k=2560),
+        6: SkinnyGemmConfig(6, 64, 1, k_unroll=2, static_k=2560),
+        7: SkinnyGemmConfig(7, 64, 1, k_unroll=2, static_k=2560),
+        8: SkinnyGemmConfig(8, 64, 1, k_unroll=2, static_k=2560),
+    },
+    # Shared-expert down projection.
+    (2560, 640): {
+        1: SkinnyGemmConfig(1, 32, 4, k_unroll=4, vector_width=4, static_k=640),
+        2: SkinnyGemmConfig(2, 32, 4, vector_width=4, static_k=640),
+        3: SkinnyGemmConfig(3, 32, 4, vector_width=4, static_k=640),
+        4: SkinnyGemmConfig(4, 32, 4, vector_width=4, static_k=640),
+        5: SkinnyGemmConfig(5, 32, 2, k_unroll=2, vector_width=4, static_k=640),
+        6: SkinnyGemmConfig(6, 32, 2, k_unroll=2, vector_width=4, static_k=640),
+        7: SkinnyGemmConfig(7, 32, 2, k_unroll=2, vector_width=4, static_k=640),
+        8: SkinnyGemmConfig(8, 32, 2, k_unroll=2, vector_width=4, static_k=640),
+    },
+    # MTP embedding and hidden-state projections.
+    (2560, 2560): {
+        1: SkinnyGemmConfig(1, 128, 4, k_unroll=2, vector_width=4),
+        2: SkinnyGemmConfig(2, 64, 2, k_unroll=2),
+        4: SkinnyGemmConfig(4, 64, 2, k_unroll=2),
+        5: SkinnyGemmConfig(5, 32, 1, k_unroll=2, static_k=2560),
+        6: SkinnyGemmConfig(6, 32, 1, k_unroll=2, static_k=2560),
+        7: SkinnyGemmConfig(7, 32, 1, k_unroll=2, static_k=2560),
+        8: SkinnyGemmConfig(8, 32, 1, k_unroll=2, static_k=2560),
+    },
+    # LM head.
+    (248320, 2560): {
+        1: SkinnyGemmConfig(1, 32, 2, k_unroll=2, vector_width=4, static_k=2560),
+        2: SkinnyGemmConfig(2, 32, 2, k_unroll=2, vector_width=4, static_k=2560),
+        3: SkinnyGemmConfig(3, 32, 2, k_unroll=2, vector_width=4, static_k=2560),
+        4: SkinnyGemmConfig(4, 32, 2, k_unroll=2, vector_width=4, static_k=2560),
+        5: SkinnyGemmConfig(5, 32, 2, k_unroll=2, vector_width=4, static_k=2560),
+        6: SkinnyGemmConfig(6, 32, 2, k_unroll=2, vector_width=4, static_k=2560),
+        7: SkinnyGemmConfig(7, 32, 2, k_unroll=2, vector_width=4, static_k=2560),
+        8: SkinnyGemmConfig(8, 32, 2, k_unroll=2, vector_width=4, static_k=2560),
+        16: SkinnyGemmConfig(16, 32, 2, k_unroll=4, vector_width=4, static_k=2560),
+    },
+}
+
+
 # DGX Spark (GB10) plans for TP=1 and TP=2 local shapes.
 QWEN4_EXP_SM121_GEMM_PLANS: dict[tuple[int, int], dict[int, SkinnyGemmConfig]] = {
     # Shared-expert gate.
@@ -435,6 +523,7 @@ QWEN4_EXP_GEMM_PLANS_BY_CAPABILITY: dict[
     (10, 3): QWEN4_EXP_SM103_GEMM_PLANS,
     (10, 0): QWEN4_EXP_SM100_GEMM_PLANS,
     (9, 0): QWEN4_EXP_SM90_GEMM_PLANS,
+    (12, 0): QWEN4_EXP_SM120_GEMM_PLANS,
     (12, 1): QWEN4_EXP_SM121_GEMM_PLANS,
 }
 
